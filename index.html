@@ -4577,6 +4577,33 @@ function modeLabelOf(mode) {
     return mode === "infinite" ? T("終わりなき修行", "Endless") : T(`${mode}秒修行`, `${mode}-sec`);
 }
 
+// 今日の一杯（ChatGPTで描いたイラスト）。竹は後光、松は金の後光と金箔のきらめきを足す
+function drawSobaImage(ctx, img, grade, rand) {
+    const lv = { yudesugi: 0, nami: 1, ume: 2, take: 3, matsu: 4 }[grade.key];
+    const S = 540, x = 300 - S / 2, y = 330 - S / 2 + 10;
+    ctx.save();
+    if (lv >= 3) {
+        const g = ctx.createRadialGradient(300, 320, 40, 300, 320, 300);
+        g.addColorStop(0, lv === 4 ? "rgba(255,215,90,0.45)" : "rgba(255,150,70,0.28)");
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, 600, 630);
+    }
+    const sh = ctx.createRadialGradient(300, y + S * 0.9, 10, 300, y + S * 0.9, 230);
+    sh.addColorStop(0, "rgba(0,0,0,0.55)"); sh.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = sh; ctx.beginPath(); ctx.ellipse(300, y + S * 0.9, 230, 30, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.drawImage(img, x, y, S, S);
+    if (lv === 4) {
+        for (let i = 0; i < 16; i++) {
+            const sx = 300 + (rand() - 0.5) * 520, sy = 300 + (rand() - 0.5) * 420, s = 5 + rand() * 9;
+            ctx.save(); ctx.translate(sx, sy); ctx.fillStyle = "#ffe27a"; ctx.shadowColor = "rgba(255,220,120,0.9)"; ctx.shadowBlur = 10;
+            ctx.beginPath(); ctx.moveTo(0, -s); ctx.lineTo(s * 0.28, 0); ctx.lineTo(0, s); ctx.lineTo(-s * 0.28, 0); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(-s, 0); ctx.lineTo(0, s * 0.28); ctx.lineTo(s, 0); ctx.lineTo(0, -s * 0.28); ctx.closePath(); ctx.fill();
+            ctx.restore();
+        }
+    }
+    ctx.restore();
+}
+
 async function renderResultCard(r) {
     const canvas = document.getElementById("resultCard");
     const ctx = canvas.getContext("2d");
@@ -4594,7 +4621,9 @@ async function renderResultCard(r) {
     ctx.strokeStyle = "#b8923a"; ctx.lineWidth = 6; ctx.strokeRect(10, 10, W - 20, H - 20);
 
     // 今日の一杯
-    drawSobaBowl(ctx, 300, 330, r.grade, mulberry32(r.score + r.perfect * 7 + 1));
+    const sobaImg = await loadImage(r.grade.key === "yudesugi" ? "result/soba_bad.webp" : "result/soba_good.webp");
+    if (sobaImg) drawSobaImage(ctx, sobaImg, r.grade, mulberry32(r.score + r.perfect * 7 + 1));
+    else drawSobaBowl(ctx, 300, 330, r.grade, mulberry32(r.score + r.perfect * 7 + 1));
 
     // 相棒キャラ（左下）
     if (r.character && r.character.img) {
