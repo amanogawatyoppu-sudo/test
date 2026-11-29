@@ -63,6 +63,32 @@ await check("clearing the story (logged out) unlocks gacha and shows guide link"
   await page.evaluate(() => { profile = { coins: 0, chars: {}, selected: "", plays: 0 }; switchScreen("mypage"); renderMyPage(); });
   assert.ok(!(await hidden(page, "#gacha1Btn")), "gacha still hidden after clear");
 });
+await check("chapter-end quiz checks answers and shows the score", async (page) => {
+  const texts = await page.evaluate(() => {
+    window.startStoryStage = () => {};
+    let st = StorySave.load(); st = StoryCore.recordClear(st, "1-1", 0.9, "A").state; st = StoryCore.recordClear(st, "1-2", 0.9, "A").state; StorySave.save(st);
+    const quiz = STORY_CHAPTERS[0].stages[2].quiz;
+    StoryUI.playStage("1-3");
+    document.getElementById("storyDlg").classList.remove("open");
+    StoryUI.onStageEnd({ grade: "A", rate: 0.9 });
+    const seen = []; let qi = 0;
+    for (let k = 0; k < 40 && document.getElementById("storyDlg").classList.contains("open"); k++) {
+      const btns = [...document.querySelectorAll("#storyDlg .sdChoices button")];
+      seen.push(document.querySelector("#storyDlg .sdText").textContent);
+      if (btns.length) {
+        // 1問目は正解、2問目はわざと間違える
+        const want = quiz.qs[qi].a[0].ja;
+        const b = qi === 0 ? btns.find(x => x.textContent === want) : btns.find(x => x.textContent !== want);
+        qi++; b.click();
+      } else document.querySelector("#storyDlg .sdBox").click();
+    }
+    return seen;
+  });
+  assert.ok(texts.some(t => t.includes("豆知識クイズ（1/2）")), "quiz not shown");
+  assert.ok(texts.includes("⭕ 正解！"), "no correct feedback");
+  assert.ok(texts.some(t => t.startsWith("❌ おしい！")), "no wrong feedback");
+  assert.ok(texts.some(t => t.includes("2問中1問正解")), "no score");
+});
 await check("players who already own characters keep the gacha", async (page) => {
   await page.evaluate(() => { profile = { coins: 0, chars: { minarai: 1 }, selected: "", plays: 0 }; });
   assert.strictEqual(await page.evaluate(() => storyGachaUnlocked()), true);
