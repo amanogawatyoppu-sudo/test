@@ -4363,6 +4363,9 @@ function drawSobaBowl(ctx, cx, cy, grade, rand) {
     const rimColor = lv === 4 ? "#e3b94a" : lv === 3 ? "#b8322a" : "#2a1d16";
     const rimLight = lv === 4 ? "#fff0b0" : lv === 3 ? "#f06a5a" : "#6b5444";
     ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, 600, 630);
+    ctx.clip();
 
     // --- 机に落ちる影 ---
     const sh = ctx.createRadialGradient(cx, bottom + 6, 10, cx, bottom + 6, 230);
@@ -4408,7 +4411,7 @@ function drawSobaBowl(ctx, cx, cy, grade, rand) {
     // --- 麺：器の中にこんもり盛った細打ちの越前そば（灰色がかった茶色、そば殻の粒入り） ---
     const RX = rx - 36, RY = ry - 18;                        // 麺の山の裾（器の口よりひと回り小さい）
     const ncx = cx - 6, ncy = cy + 8;
-    const peak = lv === 0 ? 34 : 78 + lv * 6;               // 山の高さ（茹で過ぎはへたっている）
+    const peak = lv === 0 ? 30 : 46 + lv * 5;               // 山の高さ（茹で過ぎはへたっている）
     const mound = (u, v) => {                               // 円板上の点 (u,v) → 画面座標
         const d = Math.min(1, u * u + v * v);
         return [ncx + u * RX, ncy + v * RY - peak * Math.pow(1 - d, 0.75)];
@@ -4420,10 +4423,10 @@ function drawSobaBowl(ctx, cx, cy, grade, rand) {
     ms.addColorStop(0, "rgba(20,8,0,0.55)"); ms.addColorStop(1, "rgba(20,8,0,0)");
     ctx.fillStyle = ms; ctx.beginPath(); ctx.ellipse(ncx, ncy + 6, RX, RY, 0, 0, Math.PI * 2); ctx.fill();
     const pal = lv === 0
-        ? { edge: "#5e574d", body: "#a69e90", hi: "#ddd6c8" }
-        : { edge: "#463a2f", body: "#9a8a76", hi: "#dccdb5" };   // 越前そばの灰色がかった色
+        ? { edge: "#504c48", body: "#a19b95", hi: "#ded8d1" }
+        : { edge: "#494542", body: "#a69e97", hi: "#e0d8d0" };   // 越前そばの灰色がかった色
     const strands = [];
-    const nStr = lv === 0 ? 70 : 120;
+    const nStr = lv === 0 ? 68 : 78 + lv * 7;
     for (let i = 0; i < nStr; i++) {
         // 山を巻くように流れる1本（大半）と、てっぺんを横切って垂れる1本（少し）を混ぜる
         const wig = (lv === 0 ? 0.05 : 0.03) * (0.5 + rand()), fr = 4 + rand() * 6, ph = rand() * 6;
@@ -4452,7 +4455,7 @@ function drawSobaBowl(ctx, cx, cy, grade, rand) {
         strands.push({ pts, depth });
     }
     strands.sort((p, q) => p.depth - q.depth);              // 奥・下の麺から順に重ねる
-    const sw = lv === 0 ? 1.35 : 1;
+    const sw = lv === 0 ? 1.18 : 1;
     ctx.lineCap = "round"; ctx.lineJoin = "round";
     for (const s of strands) {
         const scr = s.pts.map(([u, v]) => mound(u, v));
@@ -4475,9 +4478,9 @@ function drawSobaBowl(ctx, cx, cy, grade, rand) {
     }
     ctx.restore();
 
-    if (lv > 0) {
+    {
         // --- 大根おろし：麺のてっぺんにふんわり（格付けが高いほどたっぷり） ---
-        const ox = ncx - 48, oy = ncy - peak + 22, ow = 56 + lv * 11, oh = 22 + lv * 4;
+        const ox = ncx - 77, oy = ncy - peak + 23, ow = 33 + lv * 6, oh = 15 + lv * 3;
         // おろし汁が麺に染みたにじみ
         const jg = ctx.createRadialGradient(ox, oy + oh, 4, ox, oy + oh, ow * 1.5);
         jg.addColorStop(0, "rgba(235,230,205,0.35)"); jg.addColorStop(1, "rgba(235,230,205,0)");
@@ -4536,9 +4539,9 @@ function drawSobaBowl(ctx, cx, cy, grade, rand) {
             negi(ox + Math.cos(a) * ow * d, oy - oh * 0.6 + Math.sin(a) * oh * 0.7 * d - (1 - d) * oh * 0.5, 5.5 + rand() * 2.5);
         }
 
-        // --- かつお節（梅以上）：薄く反った削り節が、おろしの上でふわっと ---
-        if (lv >= 2) {
-            const nK = lv === 2 ? 7 : lv === 3 ? 13 : 20;
+        // --- かつお節：薄く反った削り節が、おろしの上でふわっと ---
+        {
+            const nK = 4 + lv * 3;
             for (let i = 0; i < nK; i++) {
                 const a = rand() * Math.PI * 2, d = Math.sqrt(rand());
                 const x = ox + Math.cos(a) * ow * 0.9 * d, y = oroshiTop + oh * 0.4 + Math.sin(a) * oh * 0.8 * d + d * 8;
@@ -4577,53 +4580,75 @@ function drawSobaBowl(ctx, cx, cy, grade, rand) {
     }
     ctx.restore();
 
+    {
+        const gripX = cx + 17, gripY = cy - 193;
+        ctx.lineCap = "round";
+        const strokeNoodle = (width, color) => {
+            ctx.strokeStyle = pal.edge;
+            ctx.lineWidth = width + 2.5;
+            ctx.stroke();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width;
+            ctx.stroke();
+        };
+
+        const noodleCount = 10 + lv;
+        for (let i = 0; i < noodleCount; i++) {
+            const t = i / (noodleCount - 1);
+            const x = gripX + t * 42;
+            const y = gripY - t * 15 + rand() * 3;
+            const endX = cx + 27 + t * 139 + (rand() - 0.5) * 8;
+            const endY = cy + 16 + rand() * 16;
+            const sway = (rand() - 0.5) * 17;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.bezierCurveTo(x - 29 + sway, y + 80, endX + 18, endY - 57, endX, endY);
+            strokeNoodle(4.2, i % 3 === 0 ? pal.hi : pal.body);
+        }
+
+        for (let i = 0; i < 2; i++) {
+            const x = gripX - 17;
+            const y = gripY + 5 + i * 12;
+            const dx = cx + 251 - x;
+            const dy = -91 + i * 10;
+            const length = Math.hypot(dx, dy);
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(Math.atan2(dy, dx));
+            const wood = ctx.createLinearGradient(0, -6, 0, 6);
+            wood.addColorStop(0, lv === 4 ? "#ffe4a4" : "#efba85");
+            wood.addColorStop(0.46, lv === 4 ? "#cda34d" : "#ac6440");
+            wood.addColorStop(1, lv === 4 ? "#73501f" : "#60301d");
+            ctx.fillStyle = wood;
+            ctx.beginPath();
+            ctx.moveTo(0, -2.5);
+            ctx.lineTo(length, -6);
+            ctx.lineTo(length, 6);
+            ctx.lineTo(0, 2.5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = rimColor;
+            ctx.fillRect(length - 30, -5, 24, 10);
+            ctx.restore();
+        }
+
+        for (let i = 0; i < 6; i++) {
+            const x = gripX + i * 7;
+            const y = gripY - i * 2.7;
+            ctx.beginPath();
+            ctx.moveTo(x - 4, y + 4);
+            ctx.bezierCurveTo(x - 5, y - 19, x + 10, y - 18, x + 8, y + 5);
+            ctx.quadraticCurveTo(x + 6, y + 19, x + 12, y + 29 + rand() * 15);
+            strokeNoodle(3.5, pal.hi);
+        }
+    }
+
     // --- 手前側のふち（具の手前にかぶせて、器の中に入って見えるように） ---
     ctx.lineWidth = 11; ctx.strokeStyle = rimColor;
     ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI); ctx.stroke();
     ctx.lineWidth = 2.5; ctx.strokeStyle = rimLight; ctx.globalAlpha = 0.8;
     ctx.beginPath(); ctx.ellipse(cx, cy - 3, rx - 2, ry - 2, 0, Math.PI * 0.15, Math.PI * 0.55); ctx.stroke();
     ctx.globalAlpha = 1;
-
-    // --- 箸で麺をひと口持ち上げる（並以上）：ひと目で「そば」とわかる形 ---
-    if (lv > 0) {
-        const tx = cx + 58, ty = cy - 158;                 // 箸先
-        const sobaStroke = (pts, w) => {
-            const path = () => { ctx.beginPath(); ctx.moveTo(...pts[0]); ctx.bezierCurveTo(...pts[1], ...pts[2], ...pts[3]); };
-            path(); ctx.strokeStyle = pal.edge; ctx.lineWidth = w; ctx.stroke();
-            path(); ctx.strokeStyle = pal.body; ctx.lineWidth = w * 0.68; ctx.stroke();
-            ctx.save(); ctx.translate(-1, -0.5); path(); ctx.strokeStyle = pal.hi; ctx.globalAlpha = 0.75; ctx.lineWidth = w * 0.22; ctx.stroke(); ctx.restore();
-        };
-        ctx.lineCap = "round";
-        // 持ち上げた麺の束の影（山の上に落ちる）
-        ctx.fillStyle = "rgba(20,10,0,0.35)"; ctx.beginPath(); ctx.ellipse(tx + 30, ncy - peak * 0.35, 46, 12, 0, 0, Math.PI * 2); ctx.fill();
-        // 垂れ下がる麺（奥→手前）
-        const hang = [];
-        for (let i = 0; i < 18; i++) {
-            const sx = tx - 16 + i * 1.9 + (rand() - 0.5) * 3, sy = ty + 4 + rand() * 4;
-            const ex = tx - 10 + i * 5 + (rand() - 0.5) * 16, ey = ncy - peak * (0.55 - i * 0.012) + rand() * 14;
-            hang.push([[sx, sy], [sx - 10 + (rand() - 0.5) * 14, sy + 55 + rand() * 20], [ex + (rand() - 0.5) * 30, ey - 55 - rand() * 20], [ex, ey]]);
-        }
-        hang.forEach(pts => sobaStroke(pts, 7.5));
-        // つゆのしずく
-        ctx.fillStyle = "rgba(120,70,20,0.85)";
-        for (let i = 0; i < 3; i++) { const x = tx + 4 + i * 14 + rand() * 6, y = ty + 80 + rand() * 40; ctx.beginPath(); ctx.ellipse(x, y, 2.4, 3.4, 0, 0, Math.PI * 2); ctx.fill(); }
-        // 箸（右上から、漆塗り／松は金）
-        for (let k = 0; k < 2; k++) {
-            const x0 = tx - 2 + k * 3, y0 = ty + 2 - k * 9, x1 = cx + 275 + k * 12, y1 = cy - 268 + k * 4;
-            const ang = Math.atan2(y1 - y0, x1 - x0), len = Math.hypot(x1 - x0, y1 - y0);
-            ctx.save(); ctx.translate(x0, y0); ctx.rotate(ang);
-            const g = ctx.createLinearGradient(0, -5, 0, 5);
-            g.addColorStop(0, lv === 4 ? "#fbe7a0" : "#c9563a"); g.addColorStop(0.5, lv === 4 ? "#d9b04a" : "#8e2a1a"); g.addColorStop(1, lv === 4 ? "#8a6612" : "#3e110a");
-            ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -2.2); ctx.lineTo(len, -5.5); ctx.lineTo(len, 5.5); ctx.lineTo(0, 2.2); ctx.closePath(); ctx.fill();
-            ctx.fillStyle = lv === 4 ? "#6b4c0c" : "#1a0705"; ctx.fillRect(len - 34, -5.4, 34, 10.8);   // 持ち手の帯
-            ctx.restore();
-        }
-        // 箸に掛かった麺（箸の上を越えて手前に垂れる）
-        for (let i = 0; i < 7; i++) {
-            const x = tx - 14 + i * 5, d = 8 + rand() * 6;
-            sobaStroke([[x - 6, ty + 10], [x - 6, ty - d - 6], [x + 6, ty - d - 6], [x + 7 + rand() * 4, ty + 26 + rand() * 30]], 7.5);
-        }
-    }
 
     // --- 松：金箔のきらめき ---
     if (lv === 4) {
