@@ -21,8 +21,9 @@
 #storyDlg .sdImg { position:absolute; right:12px; bottom:100%; height:180px; max-width:45%; object-fit:contain; pointer-events:none; }
 #storyDlg .sdNext { position:absolute; right:14px; bottom:10px; color:#ffe9a8; font-size:13px; }
 #storyDlg .sdSkip { position:absolute; left:14px; bottom:8px; background:none; border:1px solid #888; color:#ccc; border-radius:8px; padding:3px 10px; cursor:pointer; }
-#storyDlg .sdChoices { display:flex; gap:10px; margin-top:12px; }
-#storyDlg .sdChoices button { flex:1; padding:12px 6px; border-radius:10px; border:2px solid #ffcc44; color:#fff; font-size:16px; cursor:pointer;
+#storyDlg .sdChoices { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+#storyDlg .sdChoices.sdCol button { flex-basis:100%; padding:10px 6px; }
+#storyDlg .sdChoices button { flex:1 1 150px; padding:12px 6px; border-radius:10px; border:2px solid #ffcc44; color:#fff; font-size:16px; cursor:pointer;
   background:linear-gradient(135deg,#7a3d00,#d98200); font-family:'Zen Old Mincho'; }
 #story .stCard { margin:10px auto; max-width:560px; padding:12px 14px; border-radius:12px; background:rgba(60,35,10,0.6); border:1px solid #6a4a20; text-align:left; }
 #story .stCard li { margin:6px 0; line-height:1.5; }
@@ -48,7 +49,7 @@
         const finish = (v) => { dlg.classList.remove("open"); dlg.innerHTML = ""; done && done(v); };
         const showChoice = () => {
             dlg.innerHTML = `<div class="sdBox" style="cursor:default"><div class="sdText">${esc(tr(choice.q))}</div>
-              <div class="sdChoices">${choice.options.map((o, k) => `<button data-k="${k}">${esc(tr(o.label))}</button>`).join("")}</div></div>`;
+              <div class="sdChoices${choice.options.length > 2 ? " sdCol" : ""}">${choice.options.map((o, k) => `<button data-k="${k}">${esc(tr(o.label))}</button>`).join("")}</div></div>`;
             dlg.querySelectorAll(".sdChoices button").forEach(b => b.onclick = (e) => { e.stopPropagation(); finish(choice.options[Number(b.dataset.k)].value); });
         };
         const show = () => {
@@ -71,6 +72,33 @@
         spice: { q: { ja: "大根おろしの辛さ、どっちがいい？", en: "How spicy do you like your daikon?" },
             options: [{ value: "mild", label: { ja: "まろやか", en: "Mellow" } }, { value: "hot", label: { ja: "辛口", en: "Spicy" } }] },
     };
+
+    // ---- 豆知識クイズ（章の終わり）----
+    // quiz.qs の a は先頭が正解。並びを混ぜて3択で出し、案内役が正解を告げる。最後に正解数を見せて done()
+    function runQuiz(quiz, done) {
+        if (!quiz || !quiz.qs || !quiz.qs.length) { done(); return; }
+        let i = 0, ok = 0;
+        const next = () => {
+            if (i >= quiz.qs.length) {
+                const all = ok === quiz.qs.length;
+                dialogue([{ who: quiz.host, ja: `🎯 ${quiz.qs.length}問中${ok}問正解！${all ? "全問正解、おみごと！" : "メモを読み返してみてね。"}`,
+                    en: `🎯 ${ok} of ${quiz.qs.length} correct!${all ? " Perfect score!" : " Try rereading your notes."}` }], done);
+                return;
+            }
+            const q = quiz.qs[i];
+            const order = q.a.map((_, k) => k).sort(() => Math.random() - 0.5);
+            const choice = { q: { ja: `❓ 豆知識クイズ（${i + 1}/${quiz.qs.length}）\n${q.q.ja}`, en: `❓ Soba Quiz (${i + 1}/${quiz.qs.length})\n${q.q.en}` },
+                options: order.map(k => ({ value: String(k), label: q.a[k] })) };
+            dialogue([], (v) => {
+                const right = v === "0";
+                if (right) ok++;
+                i++;
+                dialogue([{ who: quiz.host, ja: right ? "⭕ 正解！" : `❌ おしい！ 正解は「${q.a[0].ja}」。`,
+                    en: right ? "⭕ Correct!" : `❌ Close! The answer is "${q.a[0].en}".` }], next);
+            }, choice);
+        };
+        next();
+    }
 
     // ---- 章の地図 ----
     // ふだんは福井県の3Dマップ。WebGL が使えない端末や「一覧で見る」を押したときは、章の一覧を出す
@@ -145,11 +173,14 @@
         dialogue(lines, (value) => {
             let s = StorySave.load();
             if (stage.ask && value) { s = StoryCore.setPref(s, stage.ask, value); StorySave.save(s); }
-            if (!wasCleared && StoryCore.isStoryCleared(s, chapters())) {
-                s.finished = true; StorySave.save(s);
-                dialogue([{ who: "you", ja: "🎉 ストーリークリア！ タイトルの「ガチャ・図鑑」が解放された！",
-                    en: "🎉 Story cleared! Gacha · Collection on the title screen is now unlocked!" }], showResult);
-            }
+            runQuiz(stage.quiz, () => {
+                const s2 = StorySave.load();
+                if (!wasCleared && StoryCore.isStoryCleared(s2, chapters())) {
+                    s2.finished = true; StorySave.save(s2);
+                    dialogue([{ who: "you", ja: "🎉 ストーリークリア！ タイトルの「ガチャ・図鑑」が解放された！",
+                        en: "🎉 Story cleared! Gacha · Collection on the title screen is now unlocked!" }], showResult);
+                }
+            });
         }, stage.ask ? ASKS[stage.ask] : null);
     }
 

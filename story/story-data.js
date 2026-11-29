@@ -1,4 +1,5 @@
 // 福井めぐりストーリーの中身（会話・豆知識・好み診断）。
+// quiz は章の終わりの豆知識クイズ（a の先頭が正解。表示するときに並びを混ぜる）。
 // 史実や食べ方の出典は docs/story/content-review.md にまとめてある。文章を直すときはそちらも合わせて直す。
 // 物語の一本の筋：殿の「新そばの宴」に出す越前一の一杯をつくるため、旅の弟子と見習い小僧が福井を巡り、
 // 各エリアで一杯に要るもの（かけ方・太さ・そば粉・辛味大根・新そばと水）を集める。最後に宴で全員が再会する。
@@ -48,6 +49,10 @@
                 },
                 {
                     id: "1-3", kind: "taste", diff: "easy", song: song("takefu", 136, 9103),
+                    quiz: { host: "shokunin", qs: [
+                        { q: { ja: "越前おろしそばのつゆは、どうやって食べるのが定番？", en: "How is Echizen oroshi soba broth usually eaten?" }, a: [{ ja: "上から「ぶっかけ」る", en: "Poured over the top" }, { ja: "つゆにつけて食べる", en: "Dipped into the broth" }, { ja: "温めて飲む", en: "Heated and drunk" }] },
+                        { q: { ja: "つゆのかけ方は、主に何通りと言われている？", en: "How many common ways to pour the broth are there?" }, a: [{ ja: "3通り", en: "Three" }, { ja: "1通り", en: "One" }, { ja: "10通り", en: "Ten" }] },
+                    ] },
                     title: { ja: "三つのかけ方", en: "Three Ways to Pour" },
                     before: [
                         L("shokunin", "つゆのかけ方は、だいたい三通りあると言われとる。", "They say there are roughly three ways to pour the broth."),
@@ -95,6 +100,10 @@
                 },
                 {
                     id: "2-3", kind: "taste", diff: "easy", song: song("sabae", 144, 9203),
+                    quiz: { host: "megane", qs: [
+                        { q: { ja: "そばの実を甘皮ごと挽くことを何という？", en: "What is grinding buckwheat with its inner husk called?" }, a: [{ ja: "挽きぐるみ", en: "Hikigurumi" }, { ja: "更科", en: "Sarashina" }, { ja: "二八", en: "Ni-hachi" }] },
+                        { q: { ja: "石臼でゆっくり挽くと、どうなる？", en: "What happens when flour is slowly stone-ground?" }, a: [{ ja: "熱が出にくく、香りと甘みが残る", en: "Less heat, so aroma and sweetness stay" }, { ja: "麺が細くなる", en: "The noodles get thinner" }, { ja: "色が真っ白になる", en: "It turns pure white" }] },
+                    ] },
                     title: { ja: "石臼の回る音", en: "The Turning Millstone" },
                     before: [
                         L("megane", "福井のそば粉は、ほとんどが石臼でゆっくり挽かれているそうです。", "They say most Fukui soba flour is slowly ground on stone mills."),
@@ -139,6 +148,10 @@
                 },
                 {
                     id: "3-3", kind: "taste", diff: "normal", song: song("imajo", 148, 9303),
+                    quiz: { host: "ekiin", qs: [
+                        { q: { ja: "今庄で育てられてきた在来種のそばの名前は？", en: "What is Imajo's native buckwheat strain called?" }, a: [{ ja: "今庄在来", en: "Imajo Zairai" }, { ja: "今庄白雪", en: "Imajo Shirayuki" }, { ja: "峠ゴールド", en: "Toge Gold" }] },
+                        { q: { ja: "越前おろしそばで大盛りを頼むと、出てくることが多いのは？", en: "Order a large oroshi soba, and you often get..." }, a: [{ ja: "二枚", en: "Two plates" }, { ja: "大きなどんぶり一杯", en: "One giant bowl" }, { ja: "十枚", en: "Ten plates" }] },
+                    ] },
                     title: { ja: "大盛りは二枚", en: "Large Means Two Plates" },
                     before: [
                         L("ekiin", "越前のおろしそばは、一杯の量が控えめなことが多いんです。", "A bowl of Echizen oroshi soba is often on the small side."),
@@ -187,6 +200,10 @@
                 },
                 {
                     id: "4-3", kind: "taste", diff: "normal", song: song("ichijo", 152, 9403),
+                    quiz: { host: "oroshi_musume", qs: [
+                        { q: { ja: "朝倉家のころ、そばはどうやって食べられていたと言われる？", en: "How was soba said to be eaten in the Asakura era?" }, a: [{ ja: "そばがき", en: "As soba dough (sobagaki)" }, { ja: "天ぷらそば", en: "As tempura soba" }, { ja: "焼きそば", en: "As fried noodles" }] },
+                        { q: { ja: "季節によって使うお店もある、辛い大根は？", en: "Which daikon do some shops use in season for extra heat?" }, a: [{ ja: "辛味大根", en: "Spicy daikon (karami daikon)" }, { ja: "甘味大根", en: "Sweet daikon" }, { ja: "ふつうの大根だけ", en: "Only regular daikon" }] },
+                    ] },
                     title: { ja: "辛さはお好みで", en: "Spice to Taste" },
                     before: [
                         L("oroshi_musume", "大根おろしは、越前おろしそばの主役のひとつ。辛さで印象がガラッと変わるんよ。", "Grated daikon is one of the stars of oroshi soba. The spiciness changes everything."),
@@ -234,6 +251,10 @@
                 },
                 {
                     id: "5-3", kind: "taste", diff: "normal", song: song("dino", 160, 9503),
+                    quiz: { host: "soba_hatake", qs: [
+                        { q: { ja: "そばの白い花が畑一面に咲くのは、いつごろ？", en: "When do the white soba flowers fill the fields?" }, a: [{ ja: "9月の終わりごろ", en: "Around late September" }, { ja: "3月ごろ", en: "Around March" }, { ja: "7月のはじめ", en: "Early July" }] },
+                        { q: { ja: "福井のそばの収穫は、いつごろ？", en: "When is Fukui's buckwheat harvested?" }, a: [{ ja: "11月ごろ", en: "Around November" }, { ja: "5月ごろ", en: "Around May" }, { ja: "8月ごろ", en: "Around August" }] },
+                    ] },
                     title: { ja: "新そば祭り", en: "New Soba Festival" },
                     before: [
                         L("soba_hatake", "そばの収穫は11月ごろ。県内のあちこちで「新そば祭り」があるんやよ！", "Buckwheat is harvested around November, and there are new-soba festivals all over the prefecture!"),
@@ -288,6 +309,11 @@
                 },
                 {
                     id: "6-3", kind: "taste", diff: "hard", song: song("fuchu", 168, 9603, FORM_LONG),
+                    quiz: { host: "kaneko", qs: [
+                        { q: { ja: "おろしそばの始まりとされる、府中の城主は？", en: "Which lord of Fuchu is said to have started oroshi soba?" }, a: [{ ja: "本多富正", en: "Honda Tomimasa" }, { ja: "朝倉義景", en: "Asakura Yoshikage" }, { ja: "織田信長", en: "Oda Nobunaga" }] },
+                        { q: { ja: "「越前そば」の名が広まったきっかけと言われるのは？", en: "What is said to have spread the name 'Echizen soba'?" }, a: [{ ja: "昭和天皇が召し上がったこと", en: "Emperor Showa eating it" }, { ja: "恐竜の化石の発見", en: "A dinosaur fossil discovery" }, { ja: "新幹線の開業", en: "The bullet train opening" }] },
+                        { q: { ja: "越前そばの色が黒っぽいのは、なぜ？", en: "Why is Echizen soba dark in colour?" }, a: [{ ja: "そばの実を甘皮ごと挽くから", en: "The grain is ground with its inner husk" }, { ja: "墨を混ぜるから", en: "Ink is mixed in" }, { ja: "焦がして焼くから", en: "It's toasted until burnt" }] },
+                    ] },
                     title: { ja: "一人前の一杯", en: "A Bowl Worthy of a Master" },
                     before: [
                         L("shokunin", "…来たぞ。最後の試練だ。お前たちの一杯を、殿にお出ししろ。", "...I came. Your final test. Serve your bowl to His Lordship."),
