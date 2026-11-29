@@ -4405,117 +4405,177 @@ function drawSobaBowl(ctx, cx, cy, grade, rand) {
     ctx.lineWidth = 9; ctx.strokeStyle = rimColor;
     ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, Math.PI, 2 * Math.PI); ctx.stroke();
 
-    // --- 湯気（ふわっと） ---
-    ctx.save();
-    ctx.lineCap = "round"; ctx.shadowColor = "rgba(255,255,255,0.6)"; ctx.shadowBlur = 18;
-    const wisps = lv === 0 ? 1 : 3;
-    for (let i = 0; i < wisps; i++) {
-        const x = cx - 70 + i * 70 + (rand() - 0.5) * 20, len = 120 + rand() * 50;
-        const g = ctx.createLinearGradient(0, cy - 40, 0, cy - 40 - len);
-        g.addColorStop(0, "rgba(255,255,255,0.0)"); g.addColorStop(0.3, "rgba(255,255,255,0.22)"); g.addColorStop(1, "rgba(255,255,255,0)");
-        ctx.strokeStyle = g; ctx.lineWidth = 9;
-        ctx.beginPath(); ctx.moveTo(x, cy - 40);
-        ctx.bezierCurveTo(x - 28, cy - 40 - len * 0.35, x + 30, cy - 40 - len * 0.65, x - 6, cy - 40 - len);
-        ctx.stroke();
-    }
-    ctx.restore();
-
-    // --- 麺：器の中でこんもり渦を巻く（越前そばは黒っぽく、そば殻の粒が見える） ---
-    ctx.save();
-    ctx.beginPath(); ctx.rect(cx - rx, cy - 140, rx * 2, 140); ctx.ellipse(cx, cy + 6, rx - 16, ry - 12, 0, 0, Math.PI * 2); ctx.clip();
-    const ncx = cx - 18, ncy = cy + 6;
-    const cols = lv === 0 ? ["#6e675d", "#a39b8e", "#cfc8bb"] : ["#3b2d22", "#806a52", "#b9a07e"];
-    const strands = [];
-    const nStr = lv === 0 ? 60 : 150;
-    for (let i = 0; i < nStr; i++) {
-        const t = Math.sqrt(rand());                       // 外側ほど多い
-        const R = 22 + t * (rx - 70);
-        strands.push({ R, a0: rand() * Math.PI * 2, len: (lv === 0 ? 0.5 : 1.1) + rand() * 1.6, w: (rand() - 0.5) * 6, ph: rand() * 6 });
-    }
-    strands.sort((a, b) => b.R - a.R);                     // 外側（低い）→内側（高い）の順に描く
-    const pt = (s, a) => {
-        const lift = Math.pow(1 - s.R / (rx - 48), 1.4) * 78;           // 内側ほど盛り上がる
-        return [ncx + Math.cos(a) * s.R + Math.sin(a * 3 + s.ph) * 3, ncy + Math.sin(a) * s.R * 0.34 - lift + s.w * 0.3];
+    // --- 麺：器の中にこんもり盛った細打ちの越前そば（灰色がかった茶色、そば殻の粒入り） ---
+    const RX = rx - 36, RY = ry - 18;                        // 麺の山の裾（器の口よりひと回り小さい）
+    const ncx = cx - 6, ncy = cy + 8;
+    const peak = lv === 0 ? 34 : 78 + lv * 6;               // 山の高さ（茹で過ぎはへたっている）
+    const mound = (u, v) => {                               // 円板上の点 (u,v) → 画面座標
+        const d = Math.min(1, u * u + v * v);
+        return [ncx + u * RX, ncy + v * RY - peak * Math.pow(1 - d, 0.75)];
     };
-    for (const s of strands) {
-        const steps = 18;
-        const trace = () => { ctx.beginPath(); for (let k = 0; k <= steps; k++) { const [x, y] = pt(s, s.a0 + s.len * k / steps); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } };
-        ctx.lineCap = "round"; ctx.lineJoin = "round";
-        trace(); ctx.strokeStyle = cols[0]; ctx.lineWidth = lv === 0 ? 9 : 7; ctx.stroke();
-        trace(); ctx.strokeStyle = cols[1]; ctx.lineWidth = lv === 0 ? 6 : 4.5; ctx.stroke();
-        ctx.save(); ctx.translate(-0.8, -1.4);
-        trace(); ctx.strokeStyle = cols[2]; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.4; ctx.stroke();
-        ctx.restore();
+    ctx.save();
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx - 6, ry - 4, 0, 0, Math.PI); ctx.rect(cx - rx, cy - 200, rx * 2, 200); ctx.clip();
+    // 山の陰（つゆに落ちる影）
+    const ms = ctx.createRadialGradient(ncx, ncy + 4, 10, ncx, ncy + 4, RX);
+    ms.addColorStop(0, "rgba(20,8,0,0.55)"); ms.addColorStop(1, "rgba(20,8,0,0)");
+    ctx.fillStyle = ms; ctx.beginPath(); ctx.ellipse(ncx, ncy + 6, RX, RY, 0, 0, Math.PI * 2); ctx.fill();
+    const pal = lv === 0
+        ? { edge: "#5e574d", body: "#a69e90", hi: "#ddd6c8" }
+        : { edge: "#2b2119", body: "#7d6a57", hi: "#c2ad92" };
+    const strands = [];
+    const nStr = lv === 0 ? 80 : 260;
+    for (let i = 0; i < nStr; i++) {
+        // 山を巻くように流れる1本（大半）と、てっぺんを横切って垂れる1本（少し）を混ぜる
+        const wig = (lv === 0 ? 0.05 : 0.03) * (0.5 + rand()), fr = 4 + rand() * 6, ph = rand() * 6;
+        const pts = [];
+        if (rand() < 0.7) {
+            const R0 = 0.2 + Math.sqrt(rand()) * 0.78, dR = (rand() - 0.5) * 0.3, a0 = rand() * Math.PI * 2, span = 1.2 + rand() * 2.2;
+            for (let k = 0; k <= 34; k++) {
+                const t = k / 34, R = Math.min(0.98, Math.max(0.05, R0 + dR * t + Math.sin(t * fr + ph) * wig)), ang = a0 + span * t;
+                pts.push([Math.cos(ang) * R, Math.sin(ang) * R]);
+            }
+        } else {
+            const a = rand() * Math.PI * 2, b = a + Math.PI * (0.6 + rand() * 0.8);
+            const p0 = [Math.cos(a) * 0.95, Math.sin(a) * 0.95], p3 = [Math.cos(b) * 0.95, Math.sin(b) * 0.95];
+            const c = [(rand() - 0.5) * 0.6, (rand() - 0.5) * 0.6];
+            for (let k = 0; k <= 34; k++) {
+                const t = k / 34, mt = 1 - t;
+                let u = mt * mt * p0[0] + 2 * mt * t * c[0] + t * t * p3[0];
+                let v = mt * mt * p0[1] + 2 * mt * t * c[1] + t * t * p3[1];
+                const tu = 2 * mt * (c[0] - p0[0]) + 2 * t * (p3[0] - c[0]), tv = 2 * mt * (c[1] - p0[1]) + 2 * t * (p3[1] - c[1]);
+                const tl = Math.hypot(tu, tv) || 1, wv = Math.sin(t * fr + ph) * wig;
+                u += -tv / tl * wv; v += tu / tl * wv;
+                pts.push([u, v]);
+            }
+        }
+        const depth = pts.reduce((s, p) => s + p[1] - (1 - Math.min(1, p[0] * p[0] + p[1] * p[1])) * 0.6, 0) / pts.length;
+        strands.push({ pts, depth });
     }
-    // そば殻の粒
+    strands.sort((p, q) => p.depth - q.depth);              // 奥・下の麺から順に重ねる
+    const sw = lv === 0 ? 1.35 : 1;
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    for (const s of strands) {
+        const scr = s.pts.map(([u, v]) => mound(u, v));
+        const trace = (dx, dy) => { ctx.beginPath(); scr.forEach(([x, y], k) => k ? ctx.lineTo(x + dx, y + dy) : ctx.moveTo(x + dx, y + dy)); };
+        trace(0, 0); ctx.strokeStyle = pal.edge; ctx.lineWidth = 5.2 * sw; ctx.stroke();
+        trace(0, 0); ctx.strokeStyle = pal.body; ctx.lineWidth = 3.4 * sw; ctx.stroke();
+        trace(-0.6, -1.1); ctx.strokeStyle = pal.hi; ctx.globalAlpha = 0.6; ctx.lineWidth = 1.1 * sw; ctx.stroke(); ctx.globalAlpha = 1;
+    }
+    // 山の上からの光（てっぺんを明るく、裾を暗く）
+    const ml = ctx.createRadialGradient(ncx - RX * 0.25, ncy - peak * 0.9, 8, ncx, ncy - peak * 0.4, RX * 1.05);
+    ml.addColorStop(0, "rgba(255,240,210,0.18)"); ml.addColorStop(0.6, "rgba(0,0,0,0)"); ml.addColorStop(0.92, "rgba(10,4,0,0.22)"); ml.addColorStop(1, "rgba(10,4,0,0)");
+    ctx.fillStyle = ml; ctx.beginPath(); ctx.ellipse(ncx, ncy - peak * 0.4, RX, RY + peak * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+    // そば殻の粒（挽きぐるみの黒い点）
     if (lv > 0) {
-        ctx.fillStyle = "rgba(30,20,14,0.6)";
-        for (let i = 0; i < 160; i++) {
-            const s = strands[Math.floor(rand() * strands.length)], [x, y] = pt(s, s.a0 + rand() * s.len);
-            ctx.fillRect(x, y, 1.6, 1.6);
+        ctx.fillStyle = "rgba(22,14,9,0.75)";
+        for (let i = 0; i < 260; i++) {
+            const s = strands[Math.floor(strands.length * (0.3 + 0.7 * rand()))], [x, y] = mound(...s.pts[Math.floor(rand() * s.pts.length)]);
+            ctx.beginPath(); ctx.arc(x + (rand() - 0.5) * 2, y + (rand() - 0.5) * 2, 0.6 + rand() * 0.8, 0, Math.PI * 2); ctx.fill();
         }
     }
     ctx.restore();
 
     if (lv > 0) {
-        // --- 大根おろし：ふんわりした山（格付けが高いほどたっぷり） ---
-        const ox = cx + 34, oy = cy - 46 + (4 - lv) * 4, ow = 58 + lv * 12, oh = 30 + lv * 6;
-        // 汁のにじみ
-        ctx.fillStyle = "rgba(240,236,220,0.18)";
-        ctx.beginPath(); ctx.ellipse(ox, oy + oh * 0.75, ow * 1.15, oh * 0.55, 0, 0, Math.PI * 2); ctx.fill();
-        const blobs = 7 + lv * 2;
-        for (let i = 0; i < blobs; i++) {
+        // --- 大根おろし：麺のてっぺんにふんわり（格付けが高いほどたっぷり） ---
+        const ox = ncx + 18, oy = ncy - peak + 10, ow = 56 + lv * 11, oh = 22 + lv * 4;
+        // おろし汁が麺に染みたにじみ
+        const jg = ctx.createRadialGradient(ox, oy + oh, 4, ox, oy + oh, ow * 1.5);
+        jg.addColorStop(0, "rgba(235,230,205,0.35)"); jg.addColorStop(1, "rgba(235,230,205,0)");
+        ctx.fillStyle = jg; ctx.beginPath(); ctx.ellipse(ox, oy + oh * 0.9, ow * 1.5, oh * 1.3, 0, 0, Math.PI * 2); ctx.fill();
+        // 山の影
+        ctx.fillStyle = "rgba(30,18,8,0.45)"; ctx.beginPath(); ctx.ellipse(ox + 4, oy + oh * 0.75, ow * 1.02, oh * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+        // ふわふわの山：小さな塊を下段→上段の順に重ねる
+        const blobs = [];
+        for (let i = 0; i < 26 + lv * 8; i++) {
             const a = rand() * Math.PI * 2, d = Math.sqrt(rand());
-            const bx = ox + Math.cos(a) * ow * 0.62 * d, by = oy + Math.sin(a) * oh * 0.45 * d + (1 - d) * -8;
-            const br = 22 + rand() * 14 + lv * 2;
-            const g = ctx.createRadialGradient(bx - br * 0.35, by - br * 0.45, 2, bx, by, br);
-            g.addColorStop(0, "#ffffff"); g.addColorStop(0.6, "#f1eee4"); g.addColorStop(1, "#cfc8b6");
-            ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(bx, by, br, br * 0.8, 0, 0, Math.PI * 2); ctx.fill();
+            const h = (1 - d * d);
+            blobs.push({ x: ox + Math.cos(a) * ow * 0.8 * d, y: oy + Math.sin(a) * oh * 0.6 * d - h * (oh * 1.25), r: 11 + rand() * 9 + lv, h });
         }
-        // すりおろしの細かい筋
-        ctx.lineWidth = 1.2; ctx.lineCap = "round";
-        for (let i = 0; i < 90 + lv * 20; i++) {
-            const a = rand() * Math.PI * 2, d = Math.sqrt(rand());
-            const x = ox + Math.cos(a) * ow * 0.75 * d, y = oy + Math.sin(a) * oh * 0.55 * d - 4;
-            ctx.strokeStyle = rand() < 0.5 ? "rgba(255,255,255,0.9)" : "rgba(190,182,160,0.55)";
-            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (rand() - 0.5) * 7, y + (rand() - 0.5) * 4); ctx.stroke();
+        blobs.sort((p, q) => p.h - q.h || p.y - q.y);
+        for (const bl of blobs) {
+            const g = ctx.createRadialGradient(bl.x - bl.r * 0.4, bl.y - bl.r * 0.5, 1, bl.x, bl.y, bl.r);
+            g.addColorStop(0, "#ffffff"); g.addColorStop(0.55, "#f2efe4"); g.addColorStop(1, "#c9c2ad");
+            ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(bl.x, bl.y, bl.r, bl.r * 0.82, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        // すりおろしの繊維（細かい筋と、汁気のつや）
+        ctx.lineCap = "round";
+        for (let i = 0; i < 160 + lv * 40; i++) {
+            const bl = blobs[Math.floor(rand() * blobs.length)];
+            const x = bl.x + (rand() - 0.5) * bl.r * 1.4, y = bl.y + (rand() - 0.5) * bl.r;
+            const r = rand();
+            ctx.strokeStyle = r < 0.45 ? "rgba(255,255,255,0.95)" : r < 0.85 ? "rgba(175,168,145,0.5)" : "rgba(215,230,200,0.6)";
+            ctx.lineWidth = 0.8 + rand() * 0.8;
+            const ang = rand() * Math.PI, l = 2 + rand() * 4;
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(ang) * l, y + Math.sin(ang) * l * 0.6); ctx.stroke();
+        }
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        for (let i = 0; i < 6 + lv * 2; i++) {
+            const bl = blobs[blobs.length - 1 - Math.floor(rand() * Math.min(10, blobs.length))];
+            ctx.beginPath(); ctx.ellipse(bl.x - bl.r * 0.3, bl.y - bl.r * 0.4, 2.2, 1.3, -0.4, 0, Math.PI * 2); ctx.fill();
+        }
+        const oroshiTop = oy - oh * 1.25;
+
+        // --- 刻みねぎ：小口切りの輪（麺とおろしの上に散らす） ---
+        const negi = (x, y, r) => {
+            const tilt = 0.5 + rand() * 0.35;
+            ctx.save(); ctx.translate(x, y); ctx.rotate((rand() - 0.5) * 1.2);
+            ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.beginPath(); ctx.ellipse(0.8, 1.6, r, r * tilt, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#3f8a1c"; ctx.beginPath(); ctx.ellipse(0, 0, r, r * tilt, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#7fc444"; ctx.beginPath(); ctx.ellipse(0, -0.3, r * 0.78, r * tilt * 0.74, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#e4f5c4"; ctx.beginPath(); ctx.ellipse(0, -0.3, r * 0.42, r * tilt * 0.38, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        };
+        for (let i = 0; i < 6 + lv * 5; i++) {                  // 麺の上
+            const a = rand() * Math.PI * 2, d = 0.25 + rand() * 0.6;
+            const [x, y] = mound(Math.cos(a) * d, Math.sin(a) * d);
+            if (((x - ox) / ow) ** 2 + ((y - oy) / oh) ** 2 < 1.1) continue;
+            negi(x, y, 5.5 + rand() * 2.5);
+        }
+        for (let i = 0; i < 4 + lv * 3; i++) {                  // おろしの上
+            const a = rand() * Math.PI * 2, d = Math.sqrt(rand()) * 0.7;
+            negi(ox + Math.cos(a) * ow * d, oy - oh * 0.6 + Math.sin(a) * oh * 0.7 * d - (1 - d) * oh * 0.5, 5.5 + rand() * 2.5);
         }
 
-        // --- かつお節（竹以上）：薄く反った削り節 ---
-        if (lv >= 3) {
-            for (let i = 0; i < 14 + (lv - 3) * 10; i++) {
+        // --- かつお節（梅以上）：薄く反った削り節が、おろしの上でふわっと ---
+        if (lv >= 2) {
+            const nK = lv === 2 ? 7 : lv === 3 ? 13 : 20;
+            for (let i = 0; i < nK; i++) {
                 const a = rand() * Math.PI * 2, d = Math.sqrt(rand());
-                const x = ox + Math.cos(a) * ow * 0.8 * d, y = oy + Math.sin(a) * oh * 0.5 * d - 16;
-                const w = 9 + rand() * 9, h = 5 + rand() * 5, rot = (rand() - 0.5) * 2.4;
+                const x = ox + Math.cos(a) * ow * 0.9 * d, y = oroshiTop + oh * 0.4 + Math.sin(a) * oh * 0.8 * d + d * 8;
+                const w = 10 + rand() * 9, h = 6 + rand() * 6, rot = (rand() - 0.5) * 2.6;
                 ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
-                const g = ctx.createLinearGradient(0, -h, 0, h);
-                g.addColorStop(0, "#f6dccb"); g.addColorStop(0.55, "#dca88d"); g.addColorStop(1, "#b67a60");
-                ctx.fillStyle = g; ctx.globalAlpha = 0.88;
-                // 縁が波打つ薄い削り節
-                ctx.beginPath(); ctx.moveTo(-w, 0);
-                for (let k = 1; k <= 6; k++) { const xx = -w + (2 * w) * k / 6; ctx.lineTo(xx, -h * (0.6 + 0.4 * Math.sin(k * 1.7 + i)) * Math.sin(Math.PI * k / 6)); }
-                ctx.quadraticCurveTo(0, h * 0.9, -w, 0); ctx.fill();
-                ctx.globalAlpha = 0.5; ctx.strokeStyle = "#8e5640"; ctx.lineWidth = 0.8; ctx.stroke();
+                const shape = () => {
+                    ctx.beginPath(); ctx.moveTo(-w, 0);
+                    ctx.bezierCurveTo(-w * 0.5, -h * 1.3, w * 0.4, -h * 1.1, w, -h * 0.2);
+                    ctx.bezierCurveTo(w * 0.6, h * 0.35, -w * 0.3, h * 0.6, -w, 0); ctx.closePath();
+                };
+                const g = ctx.createLinearGradient(-w, -h, w, h);
+                g.addColorStop(0, "#f9e2d2"); g.addColorStop(0.5, "#e0a68a"); g.addColorStop(1, "#a9654a");
+                shape(); ctx.fillStyle = g; ctx.globalAlpha = 0.92; ctx.fill();
+                // 削り節の木目
+                ctx.globalAlpha = 0.45; ctx.strokeStyle = "#8a4a32"; ctx.lineWidth = 0.7;
+                for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(-w * 0.8, k * 1.5); ctx.quadraticCurveTo(0, -h * 0.7 + k * 1.5, w * 0.8, -h * 0.25 + k * 1.2); ctx.stroke(); }
+                ctx.globalAlpha = 0.7; ctx.strokeStyle = "#fff2e8"; ctx.lineWidth = 0.9;
+                ctx.beginPath(); ctx.moveTo(-w, 0); ctx.bezierCurveTo(-w * 0.5, -h * 1.3, w * 0.4, -h * 1.1, w, -h * 0.2); ctx.stroke();
                 ctx.restore();
             }
         }
-
-        // --- 刻みねぎ：輪切り ---
-        for (let i = 0, tries = 0; i < 5 + lv * 4 && tries < 400; tries++) {
-            const a = rand() * Math.PI * 2, d = 0.3 + rand() * 0.9;
-            const x = ox - 20 + Math.cos(a) * (ow + 40) * d, y = oy + 14 + Math.sin(a) * (oh + 26) * d;
-            const inMouth = ((x - cx) / (rx - 34)) ** 2 + ((y - cy - 6) / (ry - 22)) ** 2 <= 1;
-            const onTop = ((x - ox) / ow) ** 2 + ((y - oy) / oh) ** 2 <= 0.8;
-            if (!inMouth && !onTop) continue;
-            i++;
-            const r = 6 + rand() * 3, tilt = 0.45 + rand() * 0.4;
-            ctx.save(); ctx.translate(x, y); ctx.rotate((rand() - 0.5) * 0.8);
-            ctx.fillStyle = "#4f8f22"; ctx.beginPath(); ctx.ellipse(0, 0, r, r * tilt, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = "#d9efb0"; ctx.beginPath(); ctx.ellipse(0, -0.5, r * 0.68, r * tilt * 0.62, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = "#9ccc5c"; ctx.beginPath(); ctx.ellipse(0, -0.5, r * 0.32, r * tilt * 0.3, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.restore();
-        }
     }
+
+    // --- 湯気（ふわっと、麺の山の上から） ---
+    ctx.save();
+    ctx.lineCap = "round"; ctx.shadowColor = "rgba(255,255,255,0.6)"; ctx.shadowBlur = 18;
+    const wisps = lv === 0 ? 1 : 3, sy = ncy - peak - 20;
+    for (let i = 0; i < wisps; i++) {
+        const x = cx - 80 + i * 80 + (rand() - 0.5) * 20, len = 100 + rand() * 40;
+        const g = ctx.createLinearGradient(0, sy, 0, sy - len);
+        g.addColorStop(0, "rgba(255,255,255,0.0)"); g.addColorStop(0.3, "rgba(255,255,255,0.2)"); g.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.strokeStyle = g; ctx.lineWidth = 9;
+        ctx.beginPath(); ctx.moveTo(x, sy);
+        ctx.bezierCurveTo(x - 28, sy - len * 0.35, x + 30, sy - len * 0.65, x - 6, sy - len);
+        ctx.stroke();
+    }
+    ctx.restore();
 
     // --- 手前側のふち（具の手前にかぶせて、器の中に入って見えるように） ---
     ctx.lineWidth = 11; ctx.strokeStyle = rimColor;
