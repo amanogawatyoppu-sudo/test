@@ -1,16 +1,20 @@
 // 福井めぐりストーリーの中身（会話・豆知識・好み診断）。
 // 史実や食べ方の出典は docs/story/content-review.md にまとめてある。文章を直すときはそちらも合わせて直す。
+// 物語の一本の筋：殿の「新そばの宴」に出す越前一の一杯をつくるため、旅の弟子と見習い小僧が福井を巡り、
+// 各エリアで一杯に要るもの（かけ方・太さ・そば粉・辛味大根・新そばと水）を集める。最後に宴で全員が再会する。
 (function () {
     const L = (who, ja, en) => ({ who, ja, en });
     // 正体を明かす前の金子権左衛門（名前と姿を隠し「京都から来たそば職人」として出す）
     const K = (ja, en) => ({ who: "kaneko", mask: true, ja, en });
+    // 章の終わりに集めたもの（一杯の材料・知恵）を示す
+    const GOT = (ja, en) => ({ who: "you", ja: `🧺 手に入れた：${ja}`, en: `🧺 Obtained: ${en}` });
     const FORM = [["I", 2, 0.2], ["A", 8, 0.5], ["B", 8, 0.7], ["C", 8, 0.95], ["O", 2, 0]];
     const FORM_LONG = [["I", 2, 0.2], ["A", 8, 0.5], ["B", 8, 0.7], ["C", 8, 0.95], ["D", 8, 0.45], ["C", 8, 1.0], ["O", 2, 0]];
     const song = (style, bpm, seed, form) => ({ style, bpm, seed, form: form || FORM });
 
     const STORY_CHAPTERS = [
         {
-            id: "c1", area: { ja: "越前市（武生）", en: "Echizen City (Takefu)" }, guides: ["minarai", "shokunin"],
+            id: "c1", area: { ja: "越前市（武生）", en: "Echizen City (Takefu)" }, guides: ["minarai", "shokunin", "tabi_shonin"],
             stages: [
                 {
                     id: "1-1", kind: "meet", diff: "easy", song: song("takefu", 120, 9101),
@@ -23,12 +27,17 @@
                     after: [
                         L("shokunin", "…筋がいいな。旅の人、しばらくうちで修行していかんか。", "...You've got a knack. Traveller, why not train here a while?"),
                         L("minarai", "やった！ 今日からオレが兄弟子やな！", "Yes! From today, I'm your senior apprentice!"),
+                        L("tabi_shonin", "ごめんください！ 府中のお城から、いい話を持ってきましたよ。まずはそば一杯おごってくれたらね。", "Hello there! I bring good news from Fuchu Castle. Buy me a bowl of soba first, though."),
+                        L("tabi_shonin", "秋の「新そばの宴」で、殿が「越前一の一杯」をご所望だそうです。腕に覚えのある店は、ぜひ、と。", "At the autumn New Soba Banquet, His Lordship wants 'the finest bowl in Echizen'. Any shop with skill is invited."),
                     ],
                 },
                 {
                     id: "1-2", kind: "train", diff: "easy", song: song("takefu", 128, 9102),
                     title: { ja: "ぶっかけ修行", en: "The Pour-Over Lesson" },
                     before: [
+                        L("shokunin", "宴か…。わしは店を空けられん。旅の弟子、お前が福井を回って、越前一の一杯に要るものを集めてこい。", "A banquet... I can't leave the shop. Apprentice, travel Fukui and gather what the finest bowl needs."),
+                        L("minarai", "オレも行く！ その一杯で、今度こそ親方に「うまい」って言わせるんや！", "I'm going too! With that bowl, I'll finally make the boss say 'delicious'!"),
+                        L("shokunin", "…勝手にせい。まずは基本からだ。小僧、教えてやれ。", "...Suit yourself. Start with the basics. Kid, teach them."),
                         L("minarai", "越前のおろしそばはな、つゆにつけるんやなくて、上から「ぶっかけ」るんや！", "Echizen oroshi soba isn't dipped. You pour the broth right over it!"),
                         L("minarai", "冷たいそばに、大根おろし・かつお節・ねぎ。そこに冷たいつゆをかける。", "Cold soba, grated daikon, bonito flakes, green onion. Then pour on cold broth."),
                     ],
@@ -46,9 +55,11 @@
                     ],
                     after: [
                         L("minarai", "オレは②派！ 旅の人はどれが好き？ 福井に来たら全部試してみてや！", "I'm a #2 guy! Which one do you like? Try them all when you're in Fukui!"),
-                        K("（店の奥の席から）…ほう、筋のいい弟子が入りましたね。", "(From a seat at the back) ...My, what a promising new apprentice."),
+                        K("（店の奥の席から）…ほう、筋のいい弟子が入りましたね。宴の一杯、楽しみにしていますよ。", "(From a seat at the back) ...My, what a promising apprentice. I look forward to your banquet bowl."),
                         L("minarai", "あの人？ ときどき来る、京都から来たそば職人さんや。名前は…そういえば知らんなあ。", "Him? A soba maker from Kyoto who drops by now and then. His name... come to think of it, I don't know."),
-                        L("shokunin", "次は鯖江へ行ってこい。そばの太さの話を、几帳面な男が教えてくれる。", "Next, go to Sabae. A very precise man there will teach you about noodle thickness."),
+                        GOT("「ぶっかけ」のかけ方", "the art of pouring"),
+                        L("shokunin", "次は鯖江へ行け。そばの太さの話を、几帳面な男が教えてくれる。…小僧、迷惑かけるなよ。", "Next, go to Sabae. A very precise man there will teach you about thickness. ...Kid, don't cause trouble."),
+                        L("tabi_shonin", "鯖江なら私も通り道です。ご一緒しましょう、噂話つきでね！", "Sabae's on my route. Let's travel together, gossip included!"),
                     ],
                     tip: { ja: "つゆのかけ方は主に3通り。①つゆと大根おろしを別々に ②おろし入りのつゆを ③おろしの絞り汁を入れたつゆを、そばにかける。", en: "Three common pours: broth and daikon separately, broth mixed with daikon, or broth mixed with just the daikon juice." },
                 },
@@ -61,8 +72,9 @@
                     id: "2-1", kind: "meet", diff: "easy", song: song("sabae", 130, 9201),
                     title: { ja: "眼鏡の町の職人", en: "The Glasses-Town Craftsman" },
                     before: [
-                        L("megane", "おや、弟子入りした旅の方ですね。…失礼、背筋が0.5度傾いていますよ。", "Ah, the traveller who became an apprentice. ...Pardon me, your posture is tilted 0.5 degrees."),
-                        L("megane", "まずはリズムを正確に。そばも眼鏡も、精度が命です。", "First, keep the rhythm precise. Soba and glasses both live on precision."),
+                        L("megane", "おや、宴の一杯を探している旅の方ですね。噂は聞いています。…失礼、背筋が0.5度傾いていますよ。", "Ah, the traveller seeking the banquet bowl. I've heard. ...Pardon me, your posture is tilted 0.5 degrees."),
+                        L("minarai", "オレは？ オレは何度傾いとる？", "What about me? How many degrees am I?"),
+                        L("megane", "あなたは…測る気にもなりません。まずはリズムを正確に。そばも眼鏡も、精度が命です。", "You... I won't even bother. First, keep the rhythm precise. Soba and glasses both live on precision."),
                     ],
                     after: [
                         L("megane", "なかなかの精度です。では、そばの「太さ」の話をしましょう。", "Quite precise. Now, let's talk about noodle thickness."),
@@ -77,6 +89,7 @@
                     ],
                     after: [
                         L("megane", "もちろん、細めのそばを出すお店もあります。あなたはどちらがお好みですか？", "Of course, some shops serve thinner noodles too. Which do you prefer?"),
+                        L("megane", "先日も、京都なまりのそば職人さんが同じことを聞いていきました。あの方の麺は、太さが完璧にそろっていましたよ。", "Just the other day, a soba maker with a Kyoto accent asked the same. His noodles were perfectly even."),
                     ],
                     tip: { ja: "越前そばは、そばの実を甘皮ごと挽く「挽きぐるみ」。色が黒っぽく、香りが強い。やや太めの田舎そばが多い。", en: "Echizen soba flour is ground with the inner husk, so it's dark and fragrant. Many shops serve slightly thick country-style noodles." },
                 },
@@ -88,7 +101,10 @@
                         L("megane", "ゆっくり挽くと熱が出にくく、香りと甘みが残る。精度と忍耐の世界ですね。", "Grinding slowly keeps the heat down, so the aroma and sweetness stay. A world of precision and patience."),
                     ],
                     after: [
-                        L("megane", "次は今庄へ。駅員さんが待っていますよ。…話が長いので、覚悟してください。", "Next, Imajo. The station worker is waiting. ...He talks a lot, so be ready."),
+                        L("megane", "太さを見る目は、もうお持ちです。ただし、良い麺には良いそば粉が要ります。", "You now have an eye for thickness. But good noodles need good flour."),
+                        GOT("麺の太さをそろえる目", "an eye for even noodles"),
+                        L("you", "（親方から手紙が届いた。「鯖江の男は細かいが、腕は確かだ。よく聞いておけ」…短い。）", "(A letter from the boss: 'The Sabae man is fussy, but skilled. Listen well.' ...Short.)"),
+                        L("tabi_shonin", "そば粉なら今庄ですよ！ 峠の在来種があるんです。駅員さんが待っています。…話が長いので、覚悟してくださいね。", "For flour, it's Imajo! They have a mountain native strain. The station worker is waiting. ...He talks a lot, so be ready."),
                     ],
                     tip: { ja: "福井のそば粉は石臼挽きが多い。ゆっくり挽くので熱が出にくく、風味と甘みが残る。", en: "Most Fukui soba flour is stone-ground. Slow grinding keeps the heat low, so flavour and sweetness stay." },
                 },
@@ -101,7 +117,7 @@
                     id: "3-1", kind: "meet", diff: "normal", song: song("imajo", 140, 9301),
                     title: { ja: "次は〜今庄〜", en: "Next Stop, Imajo" },
                     before: [
-                        L("ekiin", "次は〜今庄〜。そばの町でございます！ ようこそ、修行中の旅の方！", "Next stop, Imajo! The town of soba! Welcome, travelling apprentice!"),
+                        L("ekiin", "次は〜今庄〜。そばの町でございます！ ようこそ、宴の一杯を探す旅の方！", "Next stop, Imajo! The town of soba! Welcome, seekers of the banquet bowl!"),
                         L("ekiin", "今庄は昔の面影が残る宿場町。駅から歩いてすぐですよ。", "Imajo is an old post town that still looks the part. It's a short walk from the station."),
                     ],
                     after: [
@@ -117,6 +133,7 @@
                     ],
                     after: [
                         L("ekiin", "そしてこの話はまだ続くのですが…あ、もう次の列車の時間でした。", "And the story goes on... Oh, it's already time for the next train."),
+                        L("minarai", "（はっ）…寝てへん！ オレ寝てへんで！", "(Jolts awake) ...I wasn't asleep! I wasn't!"),
                     ],
                     tip: { ja: "福井には「大野在来」「丸岡在来」「今庄在来」など、土地ごとの在来種のそばがある。小粒だが味が濃く香りが高いと言われる。", en: "Fukui has local native strains such as Ono, Maruoka and Imajo Zairai. Small grains, said to be rich and fragrant." },
                 },
@@ -126,10 +143,14 @@
                     before: [
                         L("ekiin", "越前のおろしそばは、一杯の量が控えめなことが多いんです。", "A bowl of Echizen oroshi soba is often on the small side."),
                         L("ekiin", "だから大盛りを頼むと、二枚出てくるお店も多いんですよ！", "So when you order a large, many shops bring you two plates!"),
+                        L("minarai", "ほんなら殿には大盛りや！ 二枚どころか三枚いくで、あの殿は。", "Then His Lordship gets a large! Knowing him, he'll want three plates."),
                     ],
                     after: [
                         K("おや、また会いましたね。私も昔、京の都から峠を越えて、この越前へ来たのですよ。", "Ah, we meet again. Long ago, I too crossed the mountain pass from Kyoto to come to Echizen."),
-                        L("ekiin", "最後に、そば湯もぜひ。…次は福井市の一乗谷へ。足軽くんが待ってます！", "And don't forget the soba-cooking water at the end. Next is Ichijodani in Fukui City. The foot soldier is waiting!"),
+                        L("ekiin", "宴に出すなら、この在来種のそば粉を持っていってください。最後に、そば湯もぜひ。", "If it's for the banquet, take this native-strain flour. And don't forget the soba water at the end."),
+                        GOT("今庄在来のそば粉", "Imajo native soba flour"),
+                        L("you", "（親方から手紙。「小僧が寝てないか」…なぜ分かるんだろう。）", "(A letter from the boss: 'Is the kid sleeping through lessons?' ...How does he know?)"),
+                        L("ekiin", "次は福井市の一乗谷へ。足軽くんが待ってます！ おろし大根なら、あの谷の看板娘がくわしいですよ。", "Next is Ichijodani in Fukui City. The foot soldier is waiting! For daikon, ask the valley's star shop girl."),
                     ],
                     tip: { ja: "一杯の量は控えめなことが多く、大盛りだと二枚出てくる店も多い。食後はそば湯も楽しめる。", en: "Portions are often modest, so a large order may come as two plates. Many shops also serve the soba water to finish." },
                 },
@@ -142,11 +163,12 @@
                     id: "4-1", kind: "meet", diff: "normal", song: song("ichijo", 146, 9401),
                     title: { ja: "朝倉の谷", en: "The Asakura Valley" },
                     before: [
-                        L("ashigaru", "おう、旅の弟子か！ ここは朝倉家の城下、一乗谷だ。", "Hey, the travelling apprentice! This is Ichijodani, the Asakura clan's castle town."),
+                        L("ashigaru", "おう、宴の一杯を探してる弟子たちか！ ここは朝倉家の城下、一乗谷だ。", "Hey, you're the apprentices hunting for the banquet bowl! This is Ichijodani, the Asakura clan's castle town."),
                         L("ashigaru", "まずはオレについてこい！ 遅れたら…一回だけかばってやる！", "Keep up with me! If you fall behind... I'll cover for you. Once!"),
                     ],
                     after: [
-                        L("ashigaru", "やるじゃねえか。じゃあ、ちょっといい話をしてやろう。", "Not bad. All right, let me tell you something good."),
+                        L("minarai", "ぜえ、ぜえ…オレ、遅れた…。", "Huff, huff... I fell behind..."),
+                        L("ashigaru", "よし、今の一回な！ やるじゃねえか、二人とも。じゃあ、ちょっといい話をしてやろう。", "Okay, that was your one time! Not bad, you two. All right, let me tell you something good."),
                     ],
                 },
                 {
@@ -155,9 +177,10 @@
                     before: [
                         L("ashigaru", "福井のそばの始まりは、朝倉家が一乗谷に城を築いたころと言われてるんだ。", "They say Fukui's soba began around when the Asakura clan built their castle here."),
                         L("ashigaru", "そばは短い期間で育つから、籠城のときの食料にしたらしい。そのころは麺じゃなく「そばがき」だったとか。", "Buckwheat grows fast, so it was supposedly kept as siege food. Back then it was a dough, not noodles."),
+                        L("ashigaru", "この話、前に京から来たそば職人にもしてやったんだ。えらく熱心に聞いてたぜ。", "I told this to a soba maker from Kyoto once. He listened really closely."),
                     ],
                     after: [
-                        L("oroshi_musume", "ちょっと、そこの弟子！ 大根おろしの辛さ、どこまでいける？", "Hey, apprentice! How spicy can you take your daikon?"),
+                        L("oroshi_musume", "ちょっと、そこの弟子！ 宴に出すなら大根おろしは外せんよ。辛さ、どこまでいける？", "Hey, apprentice! For the banquet, you can't skip the daikon. How spicy can you take it?"),
                         L("oroshi_musume", "季節によっては「辛味大根」を使うお店もあるんよ。", "Some shops use extra-spicy daikon, depending on the season."),
                     ],
                     tip: { ja: "福井のそばの始まりは、朝倉氏が一乗谷に城を築いたころと伝わる。育つのが早いそばを籠城の食料にし、当時は麺ではなく「そばがき」などで食べたという。", en: "Fukui's soba is said to date back to the Asakura clan at Ichijodani, who stored fast-growing buckwheat as siege food, eaten as dough rather than noodles." },
@@ -167,23 +190,28 @@
                     title: { ja: "辛さはお好みで", en: "Spice to Taste" },
                     before: [
                         L("oroshi_musume", "大根おろしは、越前おろしそばの主役のひとつ。辛さで印象がガラッと変わるんよ。", "Grated daikon is one of the stars of oroshi soba. The spiciness changes everything."),
+                        L("minarai", "か、辛っ！ 鼻にツーンときた！", "S-spicy! It shot right up my nose!"),
+                        L("oroshi_musume", "辛いの苦手？ ほんならまだ早いね。", "Can't handle it? Then you're not ready yet."),
                         L("ashigaru", "オレは辛いのは…まあ、一回だけなら！", "Me? Spicy... well, just once!"),
                     ],
                     after: [
-                        L("ashigaru", "次は奥越だ。勝山と大野、そばの産地だぜ。恐竜もいるらしいけどな！", "Next is Okuetsu: Katsuyama and Ono, soba country. Dinosaurs too, apparently!"),
+                        L("oroshi_musume", "…ま、あんたらの一杯、ちょっと食べてみたいし。とっときの辛味大根、持っていきね。", "...Well, I kinda want to taste your bowl. Take my best spicy daikon."),
+                        GOT("とっておきの辛味大根", "the best spicy daikon"),
+                        L("you", "（親方から手紙。「辛味は欲張るな。殿は辛いのが好きだがな」…どっちなんだ。）", "(A letter from the boss: 'Don't overdo the spice. Though His Lordship likes it hot.' ...Which is it?)"),
+                        L("tabi_shonin", "おや、また会いましたね！ 最後の決め手は新そばですよ。奥越の勝山と大野へどうぞ。恐竜もいますけどね！", "Ah, we meet again! The final touch is new soba. Head to Katsuyama and Ono in Okuetsu. There are dinosaurs too!"),
                     ],
                     tip: { ja: "大根おろしは越前おろしそばに欠かせない薬味。季節によっては辛味大根を使う店もある。", en: "Grated daikon is essential to oroshi soba, and some shops use extra-spicy daikon in season." },
                 },
             ],
         },
         {
-            id: "c5", area: { ja: "勝山市・大野市（奥越）", en: "Katsuyama & Ono (Okuetsu)" }, guides: ["kyoryu", "soba_hatake"],
+            id: "c5", area: { ja: "勝山市・大野市（奥越）", en: "Katsuyama & Ono (Okuetsu)" }, guides: ["kyoryu", "soba_hatake", "kuzuryu_hime"],
             stages: [
                 {
                     id: "5-1", kind: "meet", diff: "normal", song: song("dino", 150, 9501),
                     title: { ja: "恐竜とそば畑", en: "Dinosaurs and Soba Fields" },
                     before: [
-                        L("kyoryu", "おおっ、きみが噂の弟子か！ 見てくれこの化石…じゃなかった、そばの実だ！", "Oh! You're the apprentice I've heard about! Look at this fossil... I mean, buckwheat grain!"),
+                        L("kyoryu", "おおっ、きみたちが噂の弟子か！ 見てくれこの化石…じゃなかった、そばの実だ！", "Oh! You're the apprentices I've heard about! Look at this fossil... I mean, buckwheat grain!"),
                         L("soba_hatake", "博士、また興奮してる。ようこそ、奥越へ！", "Doctor, you're getting excited again. Welcome to Okuetsu!"),
                     ],
                     after: [
@@ -199,6 +227,8 @@
                     ],
                     after: [
                         L("soba_hatake", "そばの白い花が畑一面に咲くのは、9月の終わりごろ。そこから実がなって、新そばの季節が来るんやよ。", "The fields fill with white soba flowers around late September. Then the grains ripen, and new-soba season arrives."),
+                        L("kuzuryu_hime", "あらあら、にぎやかですね。わたくしは九頭竜川の流れを守る者。", "My, how lively. I am the one who watches over the Kuzuryu River."),
+                        L("kuzuryu_hime", "そばは打つにも茹でるにも、きれいな水がたっぷり要りますのよ。この清流が、奥越のそばを支えているのです。", "Soba needs plenty of clean water, both to knead and to boil. This clear river supports Okuetsu's soba."),
                     ],
                     tip: { ja: "大野市・勝山市などはそばの主な産地。福井県はそばの作付面積が全国でも上位。", en: "Ono and Katsuyama are major soba-growing areas, and Fukui ranks among Japan's top prefectures for buckwheat acreage." },
                 },
@@ -207,11 +237,18 @@
                     title: { ja: "新そば祭り", en: "New Soba Festival" },
                     before: [
                         L("soba_hatake", "そばの収穫は11月ごろ。県内のあちこちで「新そば祭り」があるんやよ！", "Buckwheat is harvested around November, and there are new-soba festivals all over the prefecture!"),
+                        L("kuzuryu_hime", "お祭りと聞いては黙っていられませんわ！ さあ、皆さん踊りましょう♪", "A festival? I can't sit still! Come, everyone, let's dance!"),
                         L("kyoryu", "新そばの香り…これはもう、ジュラ紀級の大発見だ！", "The aroma of new soba... a Jurassic-level discovery!"),
                         K("この香り…都を出て、初めて越前のそばを打った日を思い出します。", "This aroma... It reminds me of the day I first made soba in Echizen, after leaving the capital."),
+                        L("minarai", "あっ、京都の職人さん！ なんでここに？", "Ah, the Kyoto soba maker! Why are you here?"),
+                        K("ふふ、宴が近いのでね。では、お城でまた。", "Heh, the banquet is near. See you at the castle."),
                     ],
                     after: [
-                        L("shokunin", "（手紙）旅の弟子へ。そろそろ戻ってこい。殿がお前のそばを食べたいそうだ。", "(A letter) To my travelling apprentice: come back. His Lordship wants to taste your soba."),
+                        L("soba_hatake", "とれたての新そば、持っていって！ 宴、うちらも見に行くでね。", "Take some fresh new soba! We'll come watch the banquet too."),
+                        L("kuzuryu_hime", "九頭竜の水も、ひとしずく添えておきますわ。", "And a drop of Kuzuryu water, as my gift."),
+                        GOT("新そばと九頭竜の水", "new soba and Kuzuryu water"),
+                        L("shokunin", "（手紙）旅の弟子へ。材料はそろったな。お城へ来い。殿がお前のそばを待っておられる。", "(A letter) To my travelling apprentice: you have everything. Come to the castle. His Lordship awaits your soba."),
+                        L("minarai", "親方、手紙だけはマメやなあ…。よっしゃ、帰るで！", "The boss sure writes a lot of letters... All right, let's go!"),
                     ],
                     tip: { ja: "福井のそばの収穫は11月ごろ。県内各地で新そば祭りが開かれる。", en: "Fukui's buckwheat harvest is around November, with new-soba festivals across the prefecture." },
                 },
@@ -224,11 +261,12 @@
                     id: "6-1", kind: "meet", diff: "normal", song: song("fuchu", 150, 9601),
                     title: { ja: "殿のお呼び出し", en: "Summoned by the Lord" },
                     before: [
-                        L("honda", "うむ、そなたが旅の弟子か。余はそばが大好物じゃ。", "So you are the travelling apprentice. I adore soba."),
+                        L("honda", "うむ、そなたが噂の旅の弟子か。余はそばが大好物じゃ。宴の一杯、楽しみにしておったぞ。", "So you are the travelling apprentice. I adore soba. I have been looking forward to your banquet bowl."),
                         L("honda", "府中（今の越前市）は、おろしそばが生まれた地とも言われておる。", "Fuchu, today's Echizen City, is said to be where oroshi soba was born."),
                     ],
                     after: [
                         K("殿、お久しゅうございます。", "My lord, it has been a long time."),
+                        L("minarai", "えっ、京都の職人さん、殿と知り合いなん！？", "Huh? The Kyoto soba maker knows His Lordship!?"),
                         L("honda", "おお、そなたも来ておったか。見事じゃ、弟子よ。では、そばの由来を聞かせてやろう。", "Ah, you're here too. Splendid, apprentice. Now, let me tell you where this soba came from."),
                     ],
                 },
@@ -241,6 +279,7 @@
                         L("kaneko", "ええ。殿に伴われて京から来たそば職人…それが私、金子権左衛門です。", "Yes. The soba maker who came from Kyoto with His Lordship... that is me, Kaneko Gonzaemon."),
                         L("you", "（金子権左衛門。越前おろしそばの祖とも語り継がれる、伝説のそば職人だ――）", "(Kaneko Gonzaemon. A legendary soba maker, handed down in stories as a founder of Echizen oroshi soba.)"),
                         L("kaneko", "大根の辛みとそばの香り。この組み合わせが、ここで生まれたと語られています。", "The bite of daikon and the aroma of soba. They say this pairing was born here."),
+                        L("kaneko", "あなたたちの旅を、ずっと見ていました。越前じゅうで集めた知恵、きっと良い一杯になりますよ。", "I've been watching your journey all along. The wisdom you gathered across Echizen will make a fine bowl."),
                     ],
                     after: [
                         L("kaneko", "昭和22年、昭和天皇がこのそばを召し上がり、のちに懐かしまれたことから「越前そば」の名が広まったとも言われます。", "It's also said the name 'Echizen soba' spread after Emperor Showa ate it in 1947 and fondly remembered it."),
@@ -251,13 +290,19 @@
                     id: "6-3", kind: "taste", diff: "hard", song: song("fuchu", 168, 9603, FORM_LONG),
                     title: { ja: "一人前の一杯", en: "A Bowl Worthy of a Master" },
                     before: [
-                        L("shokunin", "最後の試練だ。お前の一杯を、殿にお出ししろ。", "Your final test. Serve your bowl to His Lordship."),
-                        L("minarai", "今日こそ…いや、今日は兄弟子として応援するで！", "Today's the day... no, today I'm cheering you on as your senior!"),
+                        L("shokunin", "…来たぞ。最後の試練だ。お前たちの一杯を、殿にお出ししろ。", "...I came. Your final test. Serve your bowl to His Lordship."),
+                        L("tabi_shonin", "宴のうわさを聞いて、旅で会ったみんなも駆けつけましたよ！", "Word of the banquet spread, and everyone you met on the road has come!"),
+                        L("megane", "麺の太さ、誤差なし。私の目に狂いはありませんでしたね。", "Noodle thickness: zero error. My eye was right about you."),
+                        L("oroshi_musume", "辛味大根、ちゃんと使いね！", "Make sure you use that spicy daikon!"),
+                        L("minarai", "かけ方は武生、太さは鯖江、そば粉は今庄、辛味は一乗谷、新そばと水は奥越…。旅の一杯や、いくで！", "Pouring from Takefu, thickness from Sabae, flour from Imajo, spice from Ichijodani, new soba and water from Okuetsu... Here comes our journey bowl!"),
                     ],
                     after: [
-                        L("honda", "うむ、余は満足じゃ…もう一杯！", "Hmm, I am satisfied... One more bowl!"),
-                        L("shokunin", "…一人前だ。旅の弟子、よくやった。", "...You're a full-fledged soba maker now. Well done."),
-                        L("minarai", "次は本物の福井で、本物の一杯を食べに来てや！", "Next time, come to the real Fukui and eat the real thing!"),
+                        L("honda", "うむ、余は満足じゃ…もう一杯！ いや、大盛りで二枚じゃ！", "Hmm, I am satisfied... One more! No, a large. Two plates!"),
+                        L("kaneko", "越前じゅうの人の知恵が、一杯に入っていますね。", "This bowl holds the wisdom of people all across Echizen."),
+                        L("shokunin", "（ひと口すすって）…うまい。二人とも、一人前だ。", "(Takes a slurp) ...Delicious. You're both full-fledged now."),
+                        L("minarai", "い、今…親方、「うまい」って言うた！？ 言うたよな！？", "D-did the boss just say 'delicious'!? He did, right!?"),
+                        L("shokunin", "…二度は言わん。", "...I won't say it twice."),
+                        L("minarai", "次は本物の福井で、本物の一杯を食べに来てや！ オレら、待っとるで！", "Next time, come to the real Fukui and eat the real thing! We'll be waiting!"),
                     ],
                 },
             ],
