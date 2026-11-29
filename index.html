@@ -4421,9 +4421,9 @@ function drawSobaBowl(ctx, cx, cy, grade, rand) {
     ctx.fillStyle = ms; ctx.beginPath(); ctx.ellipse(ncx, ncy + 6, RX, RY, 0, 0, Math.PI * 2); ctx.fill();
     const pal = lv === 0
         ? { edge: "#5e574d", body: "#a69e90", hi: "#ddd6c8" }
-        : { edge: "#2b2119", body: "#7d6a57", hi: "#c2ad92" };
+        : { edge: "#463a2f", body: "#9a8a76", hi: "#dccdb5" };   // 越前そばの灰色がかった色
     const strands = [];
-    const nStr = lv === 0 ? 80 : 260;
+    const nStr = lv === 0 ? 70 : 120;
     for (let i = 0; i < nStr; i++) {
         // 山を巻くように流れる1本（大半）と、てっぺんを横切って垂れる1本（少し）を混ぜる
         const wig = (lv === 0 ? 0.05 : 0.03) * (0.5 + rand()), fr = 4 + rand() * 6, ph = rand() * 6;
@@ -4457,9 +4457,9 @@ function drawSobaBowl(ctx, cx, cy, grade, rand) {
     for (const s of strands) {
         const scr = s.pts.map(([u, v]) => mound(u, v));
         const trace = (dx, dy) => { ctx.beginPath(); scr.forEach(([x, y], k) => k ? ctx.lineTo(x + dx, y + dy) : ctx.moveTo(x + dx, y + dy)); };
-        trace(0, 0); ctx.strokeStyle = pal.edge; ctx.lineWidth = 5.2 * sw; ctx.stroke();
-        trace(0, 0); ctx.strokeStyle = pal.body; ctx.lineWidth = 3.4 * sw; ctx.stroke();
-        trace(-0.6, -1.1); ctx.strokeStyle = pal.hi; ctx.globalAlpha = 0.6; ctx.lineWidth = 1.1 * sw; ctx.stroke(); ctx.globalAlpha = 1;
+        trace(0, 0); ctx.strokeStyle = pal.edge; ctx.lineWidth = 7 * sw; ctx.stroke();
+        trace(0, 0); ctx.strokeStyle = pal.body; ctx.lineWidth = 4.8 * sw; ctx.stroke();
+        trace(-0.8, -1.4); ctx.strokeStyle = pal.hi; ctx.globalAlpha = 0.7; ctx.lineWidth = 1.5 * sw; ctx.stroke(); ctx.globalAlpha = 1;
     }
     // 山の上からの光（てっぺんを明るく、裾を暗く）
     const ml = ctx.createRadialGradient(ncx - RX * 0.25, ncy - peak * 0.9, 8, ncx, ncy - peak * 0.4, RX * 1.05);
@@ -4477,7 +4477,7 @@ function drawSobaBowl(ctx, cx, cy, grade, rand) {
 
     if (lv > 0) {
         // --- 大根おろし：麺のてっぺんにふんわり（格付けが高いほどたっぷり） ---
-        const ox = ncx + 18, oy = ncy - peak + 10, ow = 56 + lv * 11, oh = 22 + lv * 4;
+        const ox = ncx - 48, oy = ncy - peak + 22, ow = 56 + lv * 11, oh = 22 + lv * 4;
         // おろし汁が麺に染みたにじみ
         const jg = ctx.createRadialGradient(ox, oy + oh, 4, ox, oy + oh, ow * 1.5);
         jg.addColorStop(0, "rgba(235,230,205,0.35)"); jg.addColorStop(1, "rgba(235,230,205,0)");
@@ -4584,23 +4584,44 @@ function drawSobaBowl(ctx, cx, cy, grade, rand) {
     ctx.beginPath(); ctx.ellipse(cx, cy - 3, rx - 2, ry - 2, 0, Math.PI * 0.15, Math.PI * 0.55); ctx.stroke();
     ctx.globalAlpha = 1;
 
-    // --- 箸と箸置き（並以上） ---
+    // --- 箸で麺をひと口持ち上げる（並以上）：ひと目で「そば」とわかる形 ---
     if (lv > 0) {
-        // 箸置き（白磁）に箸の先を乗せる
-        const px = cx + 250, py = bottom - 18;
-        const rg = ctx.createLinearGradient(0, py - 10, 0, py + 10);
-        rg.addColorStop(0, "#fbf7ee"); rg.addColorStop(1, "#bdb3a2");
-        ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.beginPath(); ctx.ellipse(px, py + 12, 24, 6, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = rg; ctx.beginPath(); ctx.ellipse(px, py, 22, 10, 0, 0, Math.PI * 2); ctx.fill();
+        const tx = cx + 58, ty = cy - 158;                 // 箸先
+        const sobaStroke = (pts, w) => {
+            const path = () => { ctx.beginPath(); ctx.moveTo(...pts[0]); ctx.bezierCurveTo(...pts[1], ...pts[2], ...pts[3]); };
+            path(); ctx.strokeStyle = pal.edge; ctx.lineWidth = w; ctx.stroke();
+            path(); ctx.strokeStyle = pal.body; ctx.lineWidth = w * 0.68; ctx.stroke();
+            ctx.save(); ctx.translate(-1, -0.5); path(); ctx.strokeStyle = pal.hi; ctx.globalAlpha = 0.75; ctx.lineWidth = w * 0.22; ctx.stroke(); ctx.restore();
+        };
+        ctx.lineCap = "round";
+        // 持ち上げた麺の束の影（山の上に落ちる）
+        ctx.fillStyle = "rgba(20,10,0,0.35)"; ctx.beginPath(); ctx.ellipse(tx + 30, ncy - peak * 0.35, 46, 12, 0, 0, Math.PI * 2); ctx.fill();
+        // 垂れ下がる麺（奥→手前）
+        const hang = [];
+        for (let i = 0; i < 18; i++) {
+            const sx = tx - 16 + i * 1.9 + (rand() - 0.5) * 3, sy = ty + 4 + rand() * 4;
+            const ex = tx - 10 + i * 5 + (rand() - 0.5) * 16, ey = ncy - peak * (0.55 - i * 0.012) + rand() * 14;
+            hang.push([[sx, sy], [sx - 10 + (rand() - 0.5) * 14, sy + 55 + rand() * 20], [ex + (rand() - 0.5) * 30, ey - 55 - rand() * 20], [ex, ey]]);
+        }
+        hang.forEach(pts => sobaStroke(pts, 7.5));
+        // つゆのしずく
+        ctx.fillStyle = "rgba(120,70,20,0.85)";
+        for (let i = 0; i < 3; i++) { const x = tx + 4 + i * 14 + rand() * 6, y = ty + 80 + rand() * 40; ctx.beginPath(); ctx.ellipse(x, y, 2.4, 3.4, 0, 0, Math.PI * 2); ctx.fill(); }
+        // 箸（右上から、漆塗り／松は金）
         for (let k = 0; k < 2; k++) {
-            const x0 = cx + 60 + k * 6, y0 = bottom + 22 - k * 12, x1 = px + 12 + k * 4, y1 = py - 7 - k * 5;
-            const ang = Math.atan2(y1 - y0, x1 - x0), len = Math.hypot(x1 - x0, y1 - y0) + 18;
+            const x0 = tx - 2 + k * 3, y0 = ty + 2 - k * 9, x1 = cx + 275 + k * 12, y1 = cy - 268 + k * 4;
+            const ang = Math.atan2(y1 - y0, x1 - x0), len = Math.hypot(x1 - x0, y1 - y0);
             ctx.save(); ctx.translate(x0, y0); ctx.rotate(ang);
-            const g = ctx.createLinearGradient(0, -4, 0, 4);
-            g.addColorStop(0, lv === 4 ? "#f6dc8a" : "#b3462c"); g.addColorStop(1, lv === 4 ? "#9a7418" : "#4a160c");
-            ctx.fillStyle = "rgba(0,0,0,0.3)"; ctx.fillRect(4, 6, len, 4);
-            ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -4.5); ctx.lineTo(len, -2); ctx.lineTo(len, 2); ctx.lineTo(0, 4.5); ctx.closePath(); ctx.fill();
+            const g = ctx.createLinearGradient(0, -5, 0, 5);
+            g.addColorStop(0, lv === 4 ? "#fbe7a0" : "#c9563a"); g.addColorStop(0.5, lv === 4 ? "#d9b04a" : "#8e2a1a"); g.addColorStop(1, lv === 4 ? "#8a6612" : "#3e110a");
+            ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -2.2); ctx.lineTo(len, -5.5); ctx.lineTo(len, 5.5); ctx.lineTo(0, 2.2); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = lv === 4 ? "#6b4c0c" : "#1a0705"; ctx.fillRect(len - 34, -5.4, 34, 10.8);   // 持ち手の帯
             ctx.restore();
+        }
+        // 箸に掛かった麺（箸の上を越えて手前に垂れる）
+        for (let i = 0; i < 7; i++) {
+            const x = tx - 14 + i * 5, d = 8 + rand() * 6;
+            sobaStroke([[x - 6, ty + 10], [x - 6, ty - d - 6], [x + 6, ty - d - 6], [x + 7 + rand() * 4, ty + 26 + rand() * 30]], 7.5);
         }
     }
 
