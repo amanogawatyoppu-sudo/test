@@ -1818,6 +1818,9 @@ function switchScreen(screenId) {
     // ゲーム中以外はボトムエリアを隠す
     if (screenId !== "game") {
         document.getElementById("bottomArea").style.display = "none";
+        // 「横向きにして」の案内はプレイ中だけのもの。縦持ちのまま終わっても結果画面などが見えるよう消す
+        const rotateOverlay = document.getElementById("rotateOverlay");
+        if (rotateOverlay) rotateOverlay.style.display = "none";
     }
     
     // Z-Indexの調整（常に前面に持ってくる）
