@@ -74,7 +74,7 @@ await check("初登場SSR：名前とセリフの特別演出", async (page) => 
   await tap(page); await page.waitForTimeout(80);
   await waitPhase(page, "special");
   const txt = await page.evaluate(() => document.getElementById("gachaReveal").innerText);
-  assert.ok(txt.includes("越前そば仙人"), "name");
+  assert.ok(txt.includes("そば仙人・白翁"), "name");
   assert.ok(txt.includes("ふぉっふぉっ"), "quote");
   assert.ok(txt.includes("NEW"), "NEW stamp");
   await page.waitForTimeout(450); // 特別演出は出てすぐのタップを無視する（読む前に飛ばさないため）
@@ -132,7 +132,7 @@ await check("英語表示でも最後まで通る", async (page) => {
   await waitPhase(page, "card");
   await tap(page); await waitPhase(page, "special");
   const txt = await page.evaluate(() => document.getElementById("gachaReveal").innerText);
-  assert.ok(txt.includes("Echizen Soba Sage"), "english name");
+  assert.ok(txt.includes("Hakuo, Soba Sage"), "english name");
   assert.ok(txt.includes("\u201cHo ho") && !txt.includes("\u300c"), "english quote marks");
   await runThrough(page);
   assert.strictEqual(await done(page), 1);
